@@ -191,5 +191,18 @@ setInterval(() => {
 }, 4000);
 orbImg.style.transition = 'opacity 0.4s';
 
+// ─── AMBIENT HOLOGRAPHIC CURSOR GLOW ──────────────
+if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reducedMotion.matches) {
+  let glowRaf = 0;
+  window.addEventListener('pointermove', (e) => {
+    if (glowRaf) return;
+    glowRaf = requestAnimationFrame(() => {
+      document.documentElement.style.setProperty('--mx', e.clientX + 'px');
+      document.documentElement.style.setProperty('--my', e.clientY + 'px');
+      glowRaf = 0;
+    });
+  }, { passive: true });
+}
+
 console.log('%cFUSION 5 · HOLOGRAM ARRAY', 'color:#00e5ff;font-family:monospace;font-size:16px;font-weight:bold;');
 console.log('%cBuilt with precision. Engineered to display.', 'color:#8a9295;font-family:monospace;font-size:11px;');
