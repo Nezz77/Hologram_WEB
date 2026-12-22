@@ -3,6 +3,11 @@
    script.js
    =================================================== */
 
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.addEventListener('load', () => {
+  if (!window.location.hash) window.scrollTo(0, 0);
+});
+
 // ─── NAV scroll + hamburger ────────────────────────
 const nav       = document.getElementById('nav');
 const hamburger = document.getElementById('hamburger');
