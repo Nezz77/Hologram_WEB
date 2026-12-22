@@ -118,6 +118,13 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   color: var(--white); white-space: nowrap;
 }
 .nav__logo-mark { color: var(--cyan); font-size: 20px; }
+.nav__logo-img {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border: 1px solid var(--glass-border);
+  flex-shrink: 0;
+}
 .nav__logo-accent { color: var(--cyan); }
 .nav__links {
   display: flex; align-items: center; gap: 8px; margin-left: auto;
@@ -507,6 +514,12 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 .footer__content { display: flex; justify-content: space-between; align-items: flex-start; gap: 48px; margin-bottom: 48px; }
 .footer__brand { display: flex; flex-direction: column; gap: 8px; }
 .footer__brand > span:first-child { font-size: 24px; color: var(--cyan); }
+.footer__logo-img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border: 1px solid var(--glass-border);
+}
 .footer__brand-name { font-family: var(--font-mono); font-size: 18px; font-weight: 700; }
 .footer__tagline { font-size: 11px; color: var(--muted); letter-spacing: 0.06em; }
 .footer__links { display: flex; gap: 24px; flex-wrap: wrap; }
