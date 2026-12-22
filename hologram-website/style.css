@@ -1116,6 +1116,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
+  padding-top: 20px;
 }
 .instructor-card {
   display: flex;
@@ -1127,6 +1128,17 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   border-color: var(--cyan);
   transform: translateY(-4px);
   box-shadow: 0 12px 32px rgba(0, 229, 255, 0.08);
+}
+@media (min-width: 901px) {
+  .instructor-card--lead {
+    transform: translateY(-18px);
+    border-color: rgba(0, 229, 255, 0.35);
+    box-shadow: 0 16px 40px rgba(0, 229, 255, 0.1);
+  }
+  .instructor-card--lead:hover {
+    transform: translateY(-22px);
+    box-shadow: 0 20px 44px rgba(0, 229, 255, 0.16);
+  }
 }
 .instructor-card__media {
   position: relative;
