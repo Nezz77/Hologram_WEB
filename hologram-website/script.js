@@ -113,6 +113,101 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   loop();
 })();
 
+// ─── MAIN HEADING PARTICLE EFFECT ─────────────────
+(function initTitleParticles() {
+  const titleEl = document.getElementById('hero-title');
+  if (!titleEl || reducedMotion.matches) return;
+
+  const canvas = document.createElement('canvas');
+  canvas.className = 'hero__title-particles';
+  canvas.setAttribute('aria-hidden', 'true');
+  titleEl.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  let W = 0, H = 0;
+  const pointer = { x: -999, y: -999, active: false };
+  const palette = ['0, 229, 255', '158, 245, 255', '124, 77, 255', '255, 255, 255'];
+
+  function resize() {
+    W = canvas.width = canvas.offsetWidth || titleEl.offsetWidth + 64;
+    H = canvas.height = canvas.offsetHeight || titleEl.offsetHeight + 48;
+  }
+
+  class TitleSpark {
+    constructor() { this.reset(true); }
+    reset(initial = false) {
+      this.x = 24 + Math.random() * Math.max(1, W - 48);
+      this.y = initial ? 16 + Math.random() * Math.max(1, H - 32) : H - 16 - Math.random() * 24;
+      this.vx = (Math.random() - 0.5) * 0.45;
+      this.vy = -(0.2 + Math.random() * 0.55);
+      this.size = 0.9 + Math.random() * 1.9;
+      this.life = 0;
+      this.maxLife = 70 + Math.random() * 90;
+      this.rgb = palette[Math.floor(Math.random() * palette.length)];
+    }
+    update() {
+      if (pointer.active) {
+        const dx = this.x - pointer.x;
+        const dy = this.y - pointer.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0 && dist < 72) {
+          const force = (72 - dist) / 72;
+          this.vx += (dx / dist) * force * 0.35;
+          this.vy += (dy / dist) * force * 0.35;
+        }
+      }
+      this.vx *= 0.98;
+      this.x += this.vx;
+      this.y += this.vy;
+      this.life++;
+      if (this.life >= this.maxLife || this.y < 4 || this.x < 4 || this.x > W - 4) {
+        this.reset(false);
+      }
+    }
+    draw() {
+      const progress = this.life / this.maxLife;
+      const alpha = Math.sin(progress * Math.PI) * 0.85;
+      if (alpha <= 0.02) return;
+      ctx.save();
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = `rgba(${this.rgb}, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${this.rgb}, ${alpha})`;
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  let sparks = [];
+  function init() {
+    resize();
+    sparks = Array.from({ length: 48 }, () => new TitleSpark());
+  }
+
+  function loop() {
+    if (!document.hidden) {
+      ctx.clearRect(0, 0, W, H);
+      sparks.forEach(s => { s.update(); s.draw(); });
+    }
+    requestAnimationFrame(loop);
+  }
+
+  titleEl.addEventListener('pointermove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = e.clientX - rect.left;
+    pointer.y = e.clientY - rect.top;
+    pointer.active = true;
+  }, { passive: true });
+  titleEl.addEventListener('pointerleave', () => { pointer.active = false; });
+
+  window.addEventListener('resize', resize);
+  init();
+  loop();
+})();
+
 // ─── COUNTER ANIMATION ────────────────────────────
 function animateCounter(el) {
   const target = parseInt(el.dataset.count, 10);

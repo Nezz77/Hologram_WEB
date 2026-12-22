@@ -351,10 +351,20 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 .hero__content { min-width: 0; }
 .hero__eyebrow { display: flex; gap: 8px; margin-bottom: 24px; }
 .hero__title {
+  position: relative;
+  display: inline-block;
   font-size: clamp(3.5rem, 8vw, 7rem); font-weight: 900; line-height: 0.95;
   letter-spacing: -0.04em; margin-bottom: 24px;
 }
-.hero__title-line { display: block; }
+.hero__title-line { display: block; position: relative; z-index: 1; }
+.hero__title-particles {
+  position: absolute;
+  inset: -24px -32px;
+  width: calc(100% + 64px);
+  height: calc(100% + 48px);
+  pointer-events: none;
+  z-index: 2;
+}
 .hero__title-line--accent {
   color: transparent;
   -webkit-text-stroke: 2px var(--cyan);
