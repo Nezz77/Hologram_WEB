@@ -31,6 +31,7 @@
         <li><a href="#specs" class="nav__link" id="nav-specs">Specs</a></li>
         <li><a href="#process" class="nav__link" id="nav-process">Process</a></li>
         <li><a href="#interim" class="nav__link" id="nav-interim">Interim</a></li>
+        <li><a href="#power" class="nav__link" id="nav-power">Power</a></li>
         <li><a href="#showcase" class="nav__link" id="nav-showcase">Showcase</a></li>
         <li><a href="#team" class="nav__link" id="nav-team">Team</a></li>
       </ul>
@@ -311,6 +312,95 @@
             <li><span class="check pending">◎</span> Wi-Fi live update (Final)</li>
           </ul>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="power" class="section power-highlight" aria-labelledby="power-title">
+    <div class="power-highlight__glow" aria-hidden="true"></div>
+    <div class="container">
+      <div class="power-highlight__header">
+        <div class="power-highlight__badges">
+          <span class="section-label">// CRITICAL ENGINEERING CHALLENGE</span>
+          <span class="badge badge--cyan">★ MOST DIFFICULT SUBSYSTEM</span>
+        </div>
+        <h2 class="section-title power-highlight__question" id="power-title">Have you ever thought how we powered this up?</h2>
+        <p class="section-subtitle power-highlight__lead">
+          Delivering clean, stable power to a 700 RPM spinning LED blade—while running a live Wi-Fi web server and
+          onboard sensors—turned out to be the single most important and difficult challenge of the entire project.
+        </p>
+      </div>
+
+      <div class="power-highlight__stages">
+        <article class="power-stage glass-card">
+          <div class="power-stage__media">
+            <img src="assets/images/power/slip-ring.jpg" alt="Mechanical slip ring used during the interim showcase" width="600" height="600" loading="lazy" decoding="async" />
+            <span class="badge power-stage__tag">INTERIM · SLIP RING</span>
+          </div>
+          <div class="power-stage__body">
+            <h3>01. Interim: Mechanical Slip Ring</h3>
+            <p>
+              In our interim build, we routed power across the rotating shaft using a mechanical slip ring. While it
+              got the array spinning early on, physical brush contact introduced <strong>mechanical complexity, friction,
+              and electrical noise</strong> at high RPM.
+            </p>
+          </div>
+        </article>
+
+        <article class="power-stage glass-card power-stage--final">
+          <div class="power-stage__media">
+            <img src="assets/images/power/wireless-power-module.jpg" alt="5V 5A wireless power transmitter and receiver coil module" width="516" height="387" loading="lazy" decoding="async" />
+            <span class="badge badge--cyan power-stage__tag">FINAL · 5V 5A WPT MODULE</span>
+          </div>
+          <div class="power-stage__body">
+            <h3>02. Final Switch: Wireless Power Module</h3>
+            <p>
+              To eliminate mechanical wear and brush noise, we switched to a contactless <strong>5V 5A wireless power
+              module</strong>. Clean rotation solved the mechanics—but locked our entire spinning payload into a strict
+              <strong>5A (25W) ceiling</strong>.
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <div class="power-budget glass-card">
+        <div class="power-budget__top">
+          <div>
+            <span class="mono power-budget__eyebrow">THE 12A POWER CRUNCH</span>
+            <h3 class="power-budget__title">Managing 200 LEDs + Web Server + Sensors on a 5A Link</h3>
+          </div>
+          <span class="badge power-budget__alert">PEAK DEMAND: 12A → TOTAL CHAOS</span>
+        </div>
+
+        <div class="power-budget__math">
+          <div class="power-stat">
+            <span class="power-stat__value mono">60 mA</span>
+            <span class="power-stat__label">Max draw per LED at 100% brightness</span>
+          </div>
+          <div class="power-stat__op mono" aria-hidden="true">×</div>
+          <div class="power-stat">
+            <span class="power-stat__value mono">200</span>
+            <span class="power-stat__label">WS2812B LEDs on the spinning blade</span>
+          </div>
+          <div class="power-stat__op mono" aria-hidden="true">=</div>
+          <div class="power-stat power-stat--danger">
+            <span class="power-stat__value mono">12.0 A</span>
+            <span class="power-stat__label">Full-white demand (2.4× over 5A WPT limit)</span>
+          </div>
+          <div class="power-stat__op mono" aria-hidden="true">→</div>
+          <div class="power-stat power-stat--solved">
+            <span class="power-stat__value mono">~10%</span>
+            <span class="power-stat__label">Brightness cap keeping power stable</span>
+          </div>
+        </div>
+
+        <p class="power-budget__summary">
+          If all 200 LEDs lit full white at once, they would demand <strong>12A</strong>—causing voltage collapse and
+          total chaos. Because the same <strong>5V 5A</strong> wireless link also had to power the <strong>live web
+          server</strong> and <strong>onboard sensors</strong>, we engineered firmware power-budgeting that capped LED
+          brightness around <strong>10%</strong>. Achieving crisp 3D holograms without starving the controller or
+          sensors was the most critical breakthrough of our build.
+        </p>
       </div>
     </div>
   </section>
