@@ -15,6 +15,11 @@ const navLinks  = document.getElementById('nav-links');
 
 window.addEventListener('scroll', () => {
   nav.classList.toggle('nav--scrolled', window.scrollY > 40);
+  if (!CSS.supports('animation-timeline: scroll()')) {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+    document.documentElement.style.setProperty('--scroll-progress', String(progress));
+  }
 });
 
 function setMenuOpen(open) {
