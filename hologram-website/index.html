@@ -170,11 +170,16 @@
             <span class="mono">Explore 3D Assembly</span>
             <span class="spec-card__cta-icon">⬡</span>
           </div>
+          <span class="spec-card__hint mono">Click here</span>
         </div>
         <div class="spec-card glass-card spec-card--clickable" id="spec-electronics" onclick="openElectronicsModal()"
           role="button" tabindex="0" aria-label="View electronic components">
           <div class="spec-card__id mono">SYS-02</div>
-          <div class="spec-card__icon">⚡</div>
+          <div class="spec-card__icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+            </svg>
+          </div>
           <h3 class="spec-card__title">Electronics</h3>
           <ul class="spec-card__list">
             <li><span class="spec-key mono">MCU</span><span class="spec-val">ESP32-S3 / NodeMCU</span></li>
@@ -185,8 +190,13 @@
           </ul>
           <div class="spec-card__cta">
             <span class="mono">Explore Hardware</span>
-            <span class="spec-card__cta-icon">⚡</span>
+            <span class="spec-card__cta-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+              </svg>
+            </span>
           </div>
+          <span class="spec-card__hint mono">Click here</span>
         </div>
         <div class="spec-card glass-card spec-card--clickable" id="spec-software" onclick="openSoftwareModal()"
           role="button" tabindex="0" aria-label="View software architecture and source code">
@@ -204,6 +214,7 @@
             <span class="mono">View Source Code</span>
             <span class="spec-card__cta-icon">◈</span>
           </div>
+          <span class="spec-card__hint mono">Click here</span>
         </div>
       </div>
     </div>

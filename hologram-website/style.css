@@ -262,6 +262,17 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 .spec-card:hover::after { transform: scaleX(1); }
 .spec-card__id { position: absolute; top: 16px; right: 16px; font-size: 10px; color: var(--muted); }
 .spec-card__icon { font-size: 28px; margin-bottom: 16px; color: var(--cyan); display: block; }
+.spec-card__icon svg,
+.spec-card__cta-icon svg { display: block; }
+.spec-card__hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--white);
+  opacity: 0.5;
+  text-transform: uppercase;
+}
 .spec-card__title { font-size: 1rem; font-weight: 700; margin-bottom: 20px; color: var(--white); }
 .spec-card__list { display: flex; flex-direction: column; gap: 10px; }
 .spec-card__list li { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
