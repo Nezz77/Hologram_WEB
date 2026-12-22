@@ -40,6 +40,7 @@
         <li><a href="#process" class="nav__link" id="nav-process">Process</a></li>
         <li><a href="#interim" class="nav__link" id="nav-interim">Interim</a></li>
         <li><a href="#power" class="nav__link" id="nav-power">Power</a></li>
+        <li><a href="#safety" class="nav__link" id="nav-safety">Safety</a></li>
         <li><a href="#showcase" class="nav__link" id="nav-showcase">Showcase</a></li>
         <li><a href="#team" class="nav__link" id="nav-team">Team</a></li>
       </ul>
@@ -428,6 +429,172 @@
           brightness around <strong>10%</strong>. Achieving crisp 3D holograms without starving the controller or
           sensors was the most critical breakthrough of our build.
         </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="safety" class="section safety" aria-labelledby="safety-title">
+    <div class="container">
+      <div class="section-header">
+        <div class="power-highlight__badges">
+          <span class="section-label">// SAFETY &amp; CONTROL ARCHITECTURE</span>
+          <span class="badge badge--cyan">DUAL WEB SERVER SYSTEM</span>
+        </div>
+        <h2 class="section-title" id="safety-title">Two Web UIs. Real-Time Ultrasonic Safety.</h2>
+        <p class="section-subtitle">
+          A dedicated safety web server runs alongside the display pipeline—giving us two separate UI interfaces:
+          one web dashboard for safety, dual-motor control, and decorative lighting, and a second UI paired with our
+          Mac software for hologram uploads.
+        </p>
+      </div>
+
+      <div class="dual-ui__grid">
+        <div class="dual-ui__card glass-card">
+          <span class="mono dual-ui__tag">WEB UI · 01</span>
+          <h3>Safety &amp; Hardware Control Dashboard</h3>
+          <p>Runs on a dedicated web server to monitor all 3 ultrasonic sensors, control both motors independently or
+            together, and customize decorative light colors and patterns.</p>
+        </div>
+        <div class="dual-ui__card glass-card">
+          <span class="mono dual-ui__tag">WEB UI · 02</span>
+          <h3>Hologram Image Upload Interface</h3>
+          <p>Connects directly with our Mac companion software to frame, orient, and upload hologram visuals to the two
+            microcontrollers inside each hologram fan.</p>
+        </div>
+      </div>
+
+      <div class="safety-panel glass-card">
+        <div class="safety-panel__head">
+          <div>
+            <span class="mono safety-panel__eyebrow">AUTONOMOUS PROTECTION · 3× ULTRASONIC SENSORS</span>
+            <h3>Per-Sensor Real-Time Distance Monitoring</h3>
+          </div>
+          <div class="safety-panel__controls mono">
+            <span class="badge badge--cyan">MASTER: ALL 3 ON / OFF</span>
+            <span class="badge">INDIVIDUAL TOGGLE</span>
+          </div>
+        </div>
+        <p class="safety-panel__desc">
+          Three ultrasonic sensors guard the spinning array perimeter. Through the safety web dashboard, all three
+          sensors can be enabled or disabled together at once or controlled individually—while the live distance to any
+          unsafe approaching object is displayed separately for each sensor in real time.
+        </p>
+        <div class="sensor-grid">
+          <div class="sensor-card">
+            <div class="sensor-card__top">
+              <span class="mono sensor-card__id">SENSOR 01 · LEFT</span>
+              <span class="sensor-card__state mono">● ON</span>
+            </div>
+            <div class="sensor-card__readout mono">142 <span>cm</span></div>
+            <div class="sensor-card__bar"><span style="width: 78%"></span></div>
+            <span class="sensor-card__note mono">INDIVIDUAL TOGGLE · SAFE</span>
+          </div>
+          <div class="sensor-card">
+            <div class="sensor-card__top">
+              <span class="mono sensor-card__id">SENSOR 02 · CENTER</span>
+              <span class="sensor-card__state mono">● ON</span>
+            </div>
+            <div class="sensor-card__readout mono">98 <span>cm</span></div>
+            <div class="sensor-card__bar"><span style="width: 54%"></span></div>
+            <span class="sensor-card__note mono">INDIVIDUAL TOGGLE · SAFE</span>
+          </div>
+          <div class="sensor-card">
+            <div class="sensor-card__top">
+              <span class="mono sensor-card__id">SENSOR 03 · RIGHT</span>
+              <span class="sensor-card__state mono">● ON</span>
+            </div>
+            <div class="sensor-card__readout mono">165 <span>cm</span></div>
+            <div class="sensor-card__bar"><span style="width: 88%"></span></div>
+            <span class="sensor-card__note mono">INDIVIDUAL TOGGLE · SAFE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-grid">
+        <article class="control-card glass-card">
+          <span class="mono control-card__id">ACTUATION · DUAL BLDC</span>
+          <h3>Independent &amp; Overlapping Motor Control</h3>
+          <p>
+            Both hologram fan motors can be started, stopped, and managed separately from the web dashboard—or launched
+            <strong>both at once</strong> to run synchronized <strong>overlapping mode</strong> for expanded 3D depth.
+          </p>
+          <div class="control-card__pills mono">
+            <span class="tag">Motor 1 · Independent</span>
+            <span class="tag">Motor 2 · Independent</span>
+            <span class="tag">Sync · Overlapping Mode</span>
+          </div>
+        </article>
+
+        <article class="control-card glass-card">
+          <span class="mono control-card__id">AMBIENT · DECORATIVE LEDS</span>
+          <h3>Customizable Colors &amp; Lighting Patterns</h3>
+          <p>
+            Colorful decorative lights integrated into the rig are controlled directly from the same web dashboard,
+            letting operators switch <strong>colors and animation patterns</strong> on demand to match the showcase.
+          </p>
+          <div class="control-card__pills mono">
+            <span class="tag">Custom Colors</span>
+            <span class="tag">Dynamic Patterns</span>
+            <span class="tag">Live Dashboard Sync</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="mac-software" class="section mac-software" aria-labelledby="mac-title">
+    <div class="container">
+      <div class="section-header">
+        <div class="power-highlight__badges">
+          <span class="section-label">// MAC COMPANION SOFTWARE</span>
+          <span class="badge badge--cyan">DUAL-MCU IMAGE PIPELINE</span>
+        </div>
+        <h2 class="section-title" id="mac-title">Image Framing &amp; Dual-Fan Upload</h2>
+        <p class="section-subtitle">
+          Our Mac software connects to the second web UI to process and upload hologram images directly to the two
+          microcontrollers inside each hologram fan—with live framing adjustments before every upload.
+        </p>
+      </div>
+
+      <div class="mac-grid">
+        <div class="mac-viewport glass-card">
+          <div class="mac-viewport__bar mono">
+            <span>FUSION5_UPLOADER.APP · MACOS</span>
+            <span class="mac-viewport__status">● CONNECTED TO MCU 1 &amp; 2</span>
+          </div>
+          <div class="mac-viewport__stage">
+            <div class="mac-viewport__ring">
+              <div class="mac-viewport__crosshair" aria-hidden="true"></div>
+              <span class="mono mac-viewport__label">VISIBLE DISPLAY AREA</span>
+            </div>
+          </div>
+          <div class="mac-viewport__controls mono">
+            <span>ZOOM IN / OUT</span>
+            <span>ORIENTATION / ROTATE</span>
+            <span>PUSH TO FAN 1 + FAN 2</span>
+          </div>
+        </div>
+
+        <div class="mac-features">
+          <div class="mac-feature glass-card">
+            <span class="mono mac-feature__num">01 / DUAL MICROCONTROLLERS</span>
+            <h3>Synchronized Two-Fan Upload</h3>
+            <p>Communicates with the second UI interface to transmit prepared hologram frames to the two microcontrollers
+              powering each hologram fan.</p>
+          </div>
+          <div class="mac-feature glass-card">
+            <span class="mono mac-feature__num">02 / VISIBLE AREA ZOOM</span>
+            <h3>Zoom In &amp; Zoom Out</h3>
+            <p>Scale artwork smoothly inside the circular POV visible area so every detail fits cleanly within the
+              spinning LED blade radius.</p>
+          </div>
+          <div class="mac-feature glass-card">
+            <span class="mono mac-feature__num">03 / SPATIAL ORIENTATION</span>
+            <h3>Orientation Adjustments</h3>
+            <p>Rotate and align image orientation directly in the Mac software prior to upload, keeping dual-fan visuals
+              properly oriented.</p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
