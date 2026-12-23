@@ -208,6 +208,165 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   loop();
 })();
 
+// ─── 3D PORTRAIT LOOP -> CONTINUOUS DNA WAVE ──────
+(function initDnaScrollParticles() {
+  const canvas = document.getElementById('dna-particle-canvas');
+  if (!canvas || reducedMotion.matches) return;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const orbCore = document.querySelector('.hero__orb-core');
+  let W = 0;
+  let H = 0;
+  let dpr = 1;
+  let smoothMorph = 0;
+  let time = 0;
+
+  const COUNT = 150;
+  const nodes = Array.from({ length: COUNT }, (_, i) => ({
+    index: i,
+    strand: i % 2,
+    t: Math.floor(i / 2) / (COUNT / 2),
+    size: 1.4 + (i % 3) * 0.45,
+    hue: i % 5 === 0 ? '124, 77, 255' : i % 3 === 0 ? '255, 255, 255' : '0, 229, 255',
+  }));
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function getOrbTarget() {
+    if (orbCore && orbCore.offsetParent !== null) {
+      const rect = orbCore.getBoundingClientRect();
+      return {
+        cx: rect.left + rect.width / 2,
+        cy: rect.top + rect.height / 2,
+        r: rect.width / 2,
+        visible: true,
+      };
+    }
+    return {
+      cx: W * 0.5,
+      cy: H * 0.36,
+      r: Math.min(120, W * 0.24),
+      visible: false,
+    };
+  }
+
+  function loop() {
+    if (!document.hidden) {
+      time += 0.016;
+      const scrollY = window.scrollY;
+      const targetMorph = Math.min(1, Math.max(0, scrollY / Math.max(360, H * 0.72)));
+      smoothMorph += (targetMorph - smoothMorph) * 0.12;
+      const ease = smoothMorph * smoothMorph * (3 - 2 * smoothMorph);
+
+      canvas.style.zIndex = ease < 0.35 ? '3' : '1';
+
+      ctx.clearRect(0, 0, W, H);
+
+      const orb = getOrbTarget();
+      const loopRadius = orb.r * 1.24;
+      const tiltCos = Math.cos(-0.42);
+      const tiltSin = Math.sin(-0.42);
+      const scrollPhase = scrollY * 0.0055;
+      const dnaRadius = Math.min(200, W * 0.18);
+
+      const projected = new Array(COUNT);
+
+      for (let i = 0; i < COUNT; i++) {
+        const n = nodes[i];
+
+        // Pose 1: 3D tilted double-ring wrapping around the portrait
+        const theta = n.t * Math.PI * 2 + time * 0.55 + n.strand * Math.PI;
+        const rx = Math.cos(theta) * loopRadius;
+        const ryFlat = Math.sin(theta) * loopRadius * 0.34 + Math.sin(theta * 2 + time * 1.1) * 14;
+        const rz = Math.sin(theta) * loopRadius * 0.92;
+
+        const loopX = orb.cx + rx * tiltCos - ryFlat * tiltSin;
+        const loopY = orb.cy + rx * tiltSin + ryFlat * tiltCos;
+        const loopZ = rz;
+
+        // Pose 2: Continuous DNA-like double helix wave behind page text
+        const dnaPhase = n.t * Math.PI * 4 - scrollPhase - time * 0.5 + n.strand * Math.PI;
+        const waveSpine = Math.sin(n.t * Math.PI * 2 + scrollPhase * 0.35) * (W * 0.08);
+        const dnaX = W * 0.5 + waveSpine + Math.cos(dnaPhase) * dnaRadius;
+        const dnaY = n.t * (H + 80) - 40;
+        const dnaZ = Math.sin(dnaPhase) * 150;
+
+        // Smooth morph between 3D portrait loop and DNA wave
+        const x = loopX + (dnaX - loopX) * ease;
+        const y = loopY + (dnaY - loopY) * ease;
+        const z = loopZ + (dnaZ - loopZ) * ease;
+
+        const focal = 620;
+        const scale = focal / (focal - z);
+        const px = W * 0.5 + (x - W * 0.5) * scale;
+        const py = H * 0.5 + (y - H * 0.5) * scale;
+
+        projected[i] = { px, py, z, scale, n };
+      }
+
+      // Draw DNA base-pair rungs as the wave forms
+      if (ease > 0.18) {
+        ctx.lineWidth = 1;
+        for (let i = 0; i < COUNT; i += 2) {
+          const a = projected[i];
+          const b = projected[i + 1];
+          const avgZ = (a.z + b.z) * 0.5;
+          const rungAlpha = Math.min(0.18, (ease - 0.18) * 0.24) * (avgZ > 0 ? 1 : 0.45);
+          ctx.strokeStyle = `rgba(0, 229, 255, ${rungAlpha})`;
+          ctx.beginPath();
+          ctx.moveTo(a.px, a.py);
+          ctx.lineTo(b.px, b.py);
+          ctx.stroke();
+        }
+      }
+
+      // Depth-sort back to front for true 3D layering
+      projected.sort((a, b) => a.z - b.z);
+
+      for (let i = 0; i < COUNT; i++) {
+        const { px, py, z, scale, n } = projected[i];
+
+        // Occlude particles behind the circular portrait when wrapped in 3D
+        if (orb.visible && ease < 0.35 && z < 0) {
+          const distToOrb = Math.hypot(px - orb.cx, py - orb.cy);
+          if (distToOrb < orb.r * 0.96) continue;
+        }
+
+        const depthNorm = Math.min(1, Math.max(0.18, (z + 220) / 420));
+        const alpha = (0.22 + depthNorm * 0.72) * (ease > 0.4 ? 0.65 : 1);
+        const radius = Math.max(0.7, n.size * scale * (0.75 + depthNorm * 0.45));
+
+        ctx.beginPath();
+        ctx.arc(px, py, radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${n.hue}, ${alpha})`;
+        if (z > 30) {
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = `rgba(${n.hue}, ${alpha * 0.9})`;
+        } else {
+          ctx.shadowBlur = 0;
+        }
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  loop();
+})();
+
 // ─── COUNTER ANIMATION ────────────────────────────
 function animateCounter(el) {
   const target = parseInt(el.dataset.count, 10);
