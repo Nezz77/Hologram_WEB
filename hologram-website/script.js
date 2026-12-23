@@ -433,18 +433,19 @@ const sectionObserver = new IntersectionObserver((entries) => {
 
 sections.forEach(s => sectionObserver.observe(s));
 
-// ─── HERO ORB image cycle + particle vanish ──────
-const orbImg   = document.getElementById('hero-orb-img');
+// ─── HERO ORB image cycle + dissolve/regenerate ───
+const orbImg    = document.getElementById('hero-orb-img');
+const orbWrapEl = document.querySelector('.hero__orb');
 const orbCoreEl = document.querySelector('.hero__orb-core');
-const orbImgs  = ['assets/images/hologram1.jpg','assets/images/hologram2.jpg'];
+const orbImgs   = ['assets/images/hologram1.jpg','assets/images/hologram2.jpg'];
 let orbIdx = 0;
 
-const spawnOrbVanishParticles = (() => {
-  if (!orbImg || !orbCoreEl) return () => {};
+const runOrbParticleTransition = (() => {
+  if (!orbImg || !orbWrapEl || !orbCoreEl) return () => {};
   const canvas = document.createElement('canvas');
   canvas.className = 'hero__orb-dissolve';
   canvas.setAttribute('aria-hidden', 'true');
-  orbCoreEl.appendChild(canvas);
+  orbWrapEl.appendChild(canvas);
 
   const ctx = canvas.getContext('2d');
   const offscreen = document.createElement('canvas');
@@ -452,71 +453,63 @@ const spawnOrbVanishParticles = (() => {
   let particles = [];
   let rafId = 0;
 
-  function tick() {
-    const size = canvas.width;
-    ctx.clearRect(0, 0, size, size);
-    particles = particles.filter(p => p.life < p.maxLife);
-    for (const p of particles) {
-      p.life++;
-      p.vx *= 0.985;
-      p.vy = p.vy * 0.985 - 0.03;
-      p.x += p.vx;
-      p.y += p.vy;
-      const progress = p.life / p.maxLife;
-      const alpha = Math.max(0, 1 - progress * progress);
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size * (1 - progress * 0.55), 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    if (particles.length > 0) {
-      rafId = requestAnimationFrame(tick);
-    } else {
-      rafId = 0;
-    }
-  }
-
-  return function trigger() {
-    if (!ctx) return;
-    const size = orbCoreEl.clientWidth || 276;
-    canvas.width = size;
-    canvas.height = size;
-    const cx = size / 2;
-    const cy = size / 2;
-    const next = [];
+  function sampleOrbParticles(imgSource, mode) {
+    const W = orbWrapEl.clientWidth || 460;
+    const H = orbWrapEl.clientHeight || 460;
+    const coreDiameter = orbCoreEl.clientWidth || 276;
+    const coreR = coreDiameter / 2;
+    const cx = W / 2;
+    const cy = H / 2;
+    const offsetX = cx - coreR;
+    const offsetY = cy - coreR;
+    const list = [];
     let sampled = false;
 
-    if (offCtx && orbImg.complete && orbImg.naturalWidth > 0) {
+    if (offCtx && imgSource && imgSource.complete && imgSource.naturalWidth > 0) {
       try {
-        const grid = 28;
+        const grid = 32;
         offscreen.width = grid;
         offscreen.height = grid;
         offCtx.clearRect(0, 0, grid, grid);
-        offCtx.drawImage(orbImg, 0, 0, grid, grid);
+        offCtx.drawImage(imgSource, 0, 0, grid, grid);
         const data = offCtx.getImageData(0, 0, grid, grid).data;
-        const step = size / grid;
+        const step = coreDiameter / grid;
+
         for (let gy = 0; gy < grid; gy++) {
           for (let gx = 0; gx < grid; gx++) {
-            const px = (gx + 0.5) * step;
-            const py = (gy + 0.5) * step;
-            const dist = Math.hypot(px - cx, py - cy);
-            if (dist > cx - 4) continue;
+            const tx = offsetX + (gx + 0.5) * step;
+            const ty = offsetY + (gy + 0.5) * step;
+            const dist = Math.hypot(tx - cx, ty - cy);
+            if (dist > coreR - 3) continue;
+
             const i = (gy * grid + gx) * 4;
-            const r = data[i], g = data[i + 1], b = data[i + 2];
-            const angle = Math.atan2(py - cy, px - cx) + (Math.random() - 0.5) * 0.7;
-            const speed = 0.8 + Math.random() * 2.4;
-            next.push({
-              x: px,
-              y: py,
-              vx: Math.cos(angle) * speed,
-              vy: Math.sin(angle) * speed - 0.4,
-              size: 1.5 + Math.random() * 1.8,
-              color: `rgb(${r},${g},${b})`,
-              life: 0,
-              maxLife: 28 + Math.random() * 22,
-            });
+            const color = `rgb(${data[i]},${data[i + 1]},${data[i + 2]})`;
+            const angle = Math.atan2(ty - cy, tx - cx) + (Math.random() - 0.5) * 0.55;
+            const spread = coreR * (0.45 + Math.random() * 0.65);
+
+            if (mode === 'dissolve') {
+              list.push({
+                mode,
+                sx: tx,
+                sy: ty,
+                ex: tx + Math.cos(angle) * spread,
+                ey: ty + Math.sin(angle) * spread - 18,
+                size: 1.7 + Math.random() * 1.5,
+                color,
+                delay: (dist / coreR) * 0.16 + Math.random() * 0.08,
+              });
+            } else {
+              list.push({
+                mode,
+                sx: tx + Math.cos(angle) * spread,
+                sy: ty + Math.sin(angle) * spread + 14,
+                ex: tx,
+                ey: ty,
+                size: 1.7 + Math.random() * 1.5,
+                color,
+                delay: (1 - dist / coreR) * 0.14 + Math.random() * 0.08,
+              });
+            }
           }
         }
         sampled = true;
@@ -526,46 +519,124 @@ const spawnOrbVanishParticles = (() => {
     }
 
     if (!sampled) {
-      const fallback = ['#00e5ff', '#9ef5ff', '#7c4dff', '#ffffff'];
-      for (let i = 0; i < 160; i++) {
-        const r = Math.sqrt(Math.random()) * (cx - 6);
+      const palette = ['#00e5ff', '#9ef5ff', '#7c4dff', '#ffffff'];
+      for (let i = 0; i < 180; i++) {
+        const r = Math.sqrt(Math.random()) * (coreR - 6);
         const a = Math.random() * Math.PI * 2;
-        const px = cx + Math.cos(a) * r;
-        const py = cy + Math.sin(a) * r;
-        const speed = 0.9 + Math.random() * 2.4;
-        next.push({
-          x: px,
-          y: py,
-          vx: Math.cos(a) * speed,
-          vy: Math.sin(a) * speed - 0.4,
-          size: 1.6 + Math.random() * 2,
-          color: fallback[i % fallback.length],
-          life: 0,
-          maxLife: 28 + Math.random() * 22,
+        const tx = cx + Math.cos(a) * r;
+        const ty = cy + Math.sin(a) * r;
+        const spread = coreR * (0.45 + Math.random() * 0.6);
+        list.push({
+          mode,
+          sx: mode === 'dissolve' ? tx : tx + Math.cos(a) * spread,
+          sy: mode === 'dissolve' ? ty : ty + Math.sin(a) * spread,
+          ex: mode === 'dissolve' ? tx + Math.cos(a) * spread : tx,
+          ey: mode === 'dissolve' ? ty + Math.sin(a) * spread : ty,
+          size: 1.8 + Math.random() * 1.6,
+          color: palette[i % palette.length],
+          delay: Math.random() * 0.15,
         });
       }
     }
+    return list;
+  }
 
-    particles = next;
-    if (!rafId) rafId = requestAnimationFrame(tick);
+  function animatePhase(list, durationMs, onDone) {
+    if (!ctx) {
+      if (onDone) onDone();
+      return;
+    }
+    const W = orbWrapEl.clientWidth || 460;
+    const H = orbWrapEl.clientHeight || 460;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    particles = list;
+    const start = performance.now();
+    if (rafId) cancelAnimationFrame(rafId);
+
+    function frame(now) {
+      const raw = Math.min(1, (now - start) / durationMs);
+      ctx.clearRect(0, 0, W, H);
+
+      for (const p of particles) {
+        const local = Math.min(1, Math.max(0, (raw - p.delay) / (1 - p.delay)));
+        const ease = p.mode === 'dissolve'
+          ? 1 - Math.pow(1 - local, 3)
+          : 1 - Math.pow(1 - local, 3);
+
+        const x = p.sx + (p.ex - p.sx) * ease;
+        const y = p.sy + (p.ey - p.sy) * ease;
+        const alpha = p.mode === 'dissolve'
+          ? Math.max(0, (1 - local) * 0.95)
+          : Math.sin(local * Math.PI * 0.85) * 0.95;
+        const radius = p.mode === 'dissolve'
+          ? Math.max(0.4, p.size * (1 - local * 0.65))
+          : Math.max(0.6, p.size * (0.55 + local * 0.55));
+
+        if (alpha <= 0.01) continue;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      if (raw < 1) {
+        rafId = requestAnimationFrame(frame);
+      } else {
+        ctx.clearRect(0, 0, W, H);
+        rafId = 0;
+        if (onDone) onDone();
+      }
+    }
+
+    rafId = requestAnimationFrame(frame);
+  }
+
+  return function switchTo(nextSrc) {
+    // Phase 1: Dissolve current image out past the round border
+    const dissolveList = sampleOrbParticles(orbImg, 'dissolve');
+    orbImg.style.opacity = '0';
+    orbImg.style.transform = 'scale(1.04)';
+    orbImg.style.filter = 'blur(4px)';
+
+    const preload = new Image();
+    preload.src = nextSrc;
+
+    animatePhase(dissolveList, 620, () => {
+      // Phase 2: Regenerate next image from particles converging into the orb
+      const beginRegenerate = () => {
+        const regenList = sampleOrbParticles(preload, 'regenerate');
+        orbImg.src = nextSrc;
+        orbImg.style.transform = 'scale(0.97)';
+        orbImg.style.filter = 'blur(2px)';
+        animatePhase(regenList, 680);
+        requestAnimationFrame(() => {
+          orbImg.style.opacity = '1';
+          orbImg.style.transform = 'scale(1)';
+          orbImg.style.filter = 'blur(0px)';
+        });
+      };
+
+      if (preload.complete) {
+        beginRegenerate();
+      } else {
+        preload.onload = beginRegenerate;
+        preload.onerror = beginRegenerate;
+      }
+    });
   };
 })();
 
 setInterval(() => {
   if (!orbImg || document.hidden || reducedMotion.matches) return;
-  spawnOrbVanishParticles();
-  orbImg.style.opacity = '0';
-  orbImg.style.transform = 'scale(1.06)';
-  orbImg.style.filter = 'blur(4px)';
-  setTimeout(() => {
-    orbIdx = (orbIdx + 1) % orbImgs.length;
-    orbImg.src = orbImgs[orbIdx];
-    orbImg.style.transform = 'scale(0.97)';
-    orbImg.style.filter = 'blur(0px)';
-    orbImg.style.opacity = '1';
-    requestAnimationFrame(() => { orbImg.style.transform = 'scale(1)'; });
-  }, 420);
-}, 4000);
+  orbIdx = (orbIdx + 1) % orbImgs.length;
+  runOrbParticleTransition(orbImgs[orbIdx]);
+}, 4400);
 
 // ─── AMBIENT HOLOGRAPHIC CURSOR GLOW ──────────────
 if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reducedMotion.matches) {
