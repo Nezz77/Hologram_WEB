@@ -454,8 +454,8 @@ const runOrbParticleTransition = (() => {
   let rafId = 0;
 
   function sampleOrbParticles(imgSource, mode) {
-    const W = orbWrapEl.clientWidth || 460;
-    const H = orbWrapEl.clientHeight || 460;
+    const W = canvas.offsetWidth || 780;
+    const H = canvas.offsetHeight || 780;
     const coreDiameter = orbCoreEl.clientWidth || 276;
     const coreR = coreDiameter / 2;
     const cx = W / 2;
@@ -484,8 +484,8 @@ const runOrbParticleTransition = (() => {
 
             const i = (gy * grid + gx) * 4;
             const color = `rgb(${data[i]},${data[i + 1]},${data[i + 2]})`;
-            const angle = Math.atan2(ty - cy, tx - cx) + (Math.random() - 0.5) * 0.55;
-            const spread = coreR * (0.45 + Math.random() * 0.65);
+            const angle = Math.atan2(ty - cy, tx - cx) + (Math.random() - 0.5) * 0.7;
+            const spread = coreR * (1.2 + Math.random() * 1.65);
 
             if (mode === 'dissolve') {
               list.push({
@@ -525,7 +525,7 @@ const runOrbParticleTransition = (() => {
         const a = Math.random() * Math.PI * 2;
         const tx = cx + Math.cos(a) * r;
         const ty = cy + Math.sin(a) * r;
-        const spread = coreR * (0.45 + Math.random() * 0.6);
+        const spread = coreR * (1.2 + Math.random() * 1.55);
         list.push({
           mode,
           sx: mode === 'dissolve' ? tx : tx + Math.cos(a) * spread,
@@ -546,8 +546,8 @@ const runOrbParticleTransition = (() => {
       if (onDone) onDone();
       return;
     }
-    const W = orbWrapEl.clientWidth || 460;
-    const H = orbWrapEl.clientHeight || 460;
+    const W = canvas.offsetWidth || 780;
+    const H = canvas.offsetHeight || 780;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.floor(W * dpr);
     canvas.height = Math.floor(H * dpr);
